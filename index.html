@@ -296,6 +296,12 @@
 <div class="overlay" id="formOverlay">
   <div class="sheet">
     <h2 id="formTitle">Novo gasto</h2>
+    <!-- Campo DATA: vem preenchido com o dia de hoje; toque para escolher outro dia
+         (serve para lançar depois um gasto que aconteceu antes) -->
+    <div class="field">
+      <label for="inputData">Data</label>
+      <input type="date" id="inputData">
+    </div>
     <div class="field">
       <label for="inputDesc">Local da despesa</label>
       <input type="text" id="inputDesc" placeholder="Ex: Supermercado" maxlength="60">
@@ -1065,7 +1071,7 @@ document.getElementById("btnExportar").addEventListener("click", async () => {
   const dd = String(hoje.getDate()).padStart(2, "0");
   const mm = String(hoje.getMonth() + 1).padStart(2, "0");
   const aaaa = hoje.getFullYear();
-  const nomeArquivo = `${dd}-${mm}-${aaaa}-livro-de-gastos-backup.json`;
+  const nomeArquivo = `${dd}-${mm}-${aaaa}-controle-de-gastos-backup.json`;
 
   const a = document.createElement("a");
   a.href = url;
@@ -1160,10 +1166,30 @@ const formOverlay = document.getElementById("formOverlay");
 const inputDesc = document.getElementById("inputDesc");
 const inputValor = document.getElementById("inputValor");
 const formTitle = document.getElementById("formTitle");
+// Campo de data do formulário (formato do navegador: AAAA-MM-DD)
+const inputData = document.getElementById("inputData");
+
+// Converte um timestamp (milissegundos) para o texto AAAA-MM-DD usado pelo campo de data
+function timestampParaInputData(ts) {
+  const d = new Date(ts);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+// Converte o texto AAAA-MM-DD escolhido para timestamp, mantendo a hora do relógio
+// de referência (assim vários gastos no mesmo dia continuam na ordem em que foram lançados)
+function inputDataParaTimestamp(texto, referenciaTs) {
+  const [ano, mes, dia] = texto.split("-").map(Number);
+  const ref = new Date(referenciaTs);
+  return new Date(ano, mes - 1, dia, ref.getHours(), ref.getMinutes(), ref.getSeconds()).getTime();
+}
 
 document.getElementById("openAdd").addEventListener("click", () => {
   editandoId = null;
   formTitle.textContent = abaAtual === "cartao" ? "Novo gasto no cartão" : "Novo gasto";
+  // Data já preenchida com o dia de hoje (pode ser trocada pelo usuário)
+  inputData.value = timestampParaInputData(Date.now());
   inputDesc.value = "";
   inputValor.value = "";
   formOverlay.classList.add("show");
@@ -1173,6 +1199,8 @@ document.getElementById("openAdd").addEventListener("click", () => {
 function openEditForm(item) {
   editandoId = item.id;
   formTitle.textContent = "Editar gasto";
+  // Data atual do gasto, que pode ser corrigida
+  inputData.value = timestampParaInputData(item.criadoEm);
   inputDesc.value = item.descricao;
   inputValor.value = item.valor;
   formOverlay.classList.add("show");
@@ -1187,22 +1215,37 @@ document.getElementById("saveForm").addEventListener("click", async () => {
   const descricao = inputDesc.value.trim();
   const valor = parseFloat(inputValor.value);
 
+  if (!inputData.value) { showToast("Escolha a data"); return; }
   if (!descricao) { showToast("Digite o local da despesa"); return; }
   if (isNaN(valor) || valor <= 0) { showToast("Digite um valor válido"); return; }
 
   if (editandoId) {
     const todos = await getAllGastos();
     const original = todos.find(g => g.id === editandoId);
+    // Nova data = a escolhida no campo, mantendo a hora original do gasto.
+    // O mês e o ano acompanham a data: se mudar de mês, o gasto vai para a lista daquele mês.
+    const novoTs = inputDataParaTimestamp(inputData.value, original.criadoEm);
+    const novaData = new Date(novoTs);
     await updateGasto({
       id: editandoId, descricao, valor,
-      mes: original.mes, ano: original.ano, criadoEm: original.criadoEm,
+      mes: novaData.getMonth(), ano: novaData.getFullYear(), criadoEm: novoTs,
       tipo: original.tipo || "geral"
     });
+    // Mostra a lista do mês para onde o gasto foi (assim ele não "some" da tela)
+    mesAtual = novaData.getMonth();
+    anoAtual = novaData.getFullYear();
     showToast("Gasto atualizado");
   } else {
+    // Novo gasto: usa a data escolhida (já vem com hoje) e a hora atual
+    const novoTs = inputDataParaTimestamp(inputData.value, Date.now());
+    const novaData = new Date(novoTs);
     await addGasto({
-      descricao, valor, mes: mesAtual, ano: anoAtual, criadoEm: Date.now(), tipo: abaAtual
+      descricao, valor, mes: novaData.getMonth(), ano: novaData.getFullYear(),
+      criadoEm: novoTs, tipo: abaAtual
     });
+    // Mostra a lista do mês da data escolhida
+    mesAtual = novaData.getMonth();
+    anoAtual = novaData.getFullYear();
     showToast("Gasto adicionado");
   }
 
