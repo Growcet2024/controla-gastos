@@ -407,6 +407,9 @@
       <button class="action-btn" id="btnCompartilharImagem">Compartilhar registro</button>
       <button class="action-btn" id="btnExportar">Exportar backup (.json)</button>
       <button class="action-btn" id="btnImportar">Importar backup (.json)</button>
+      <!-- Lista fixa: copia ou baixa os dados em formato de código, para colar no HTML -->
+      <button class="action-btn" id="btnCopiarLista">Copiar lista</button>
+      <button class="action-btn" id="btnBaixarLista">Baixar lista TXT</button>
       <button class="action-btn cancel" id="btnFecharBackup">Fechar</button>
     </div>
   </div>
@@ -437,6 +440,650 @@
 // ============================================================
 const LOGO_BASE64 = "";
 
+// ============================================================
+// LISTA FIXA — dados incorporados ao próprio arquivo HTML
+//
+// Como funciona:
+//  - Vazia ({}): o app funciona normalmente com os dados do aparelho.
+//  - Preenchida: vira a base inicial do app. Ela só é aplicada uma vez
+//    por versão (cada lista copiada tem uma "versao" própria), então
+//    seus lançamentos novos NÃO são apagados a cada abertura do app.
+//  - Para atualizar: em Configurações, toque em "Copiar lista" (ou
+//    "Baixar lista TXT"), apague o conteúdo antigo entre os marcadores
+//    abaixo e cole o código novo completo.
+// ============================================================
+
+// ===== INÍCIO DA ÁREA DE COLAGEM DA LISTA FIXA =====
+// COLE SUA LISTA AQUI (na linha de baixo, substituindo o conteúdo antigo)
+
+
+// Lista copiada em 25-12-26 às 11:14
+const LISTA_FIXA = {
+    "versao": "2026-12-25T14:14:55.549Z",
+    "gastos": [
+        {
+            "descricao": "Pagseguro",
+            "valor": 200,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1790967987391,
+            "tipo": "geral",
+            "id": 1
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1790968005769,
+            "tipo": "geral",
+            "id": 2
+        },
+        {
+            "descricao": "Ponte- Shopee",
+            "valor": 12.99,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791208731733,
+            "tipo": "cartao",
+            "id": 3
+        },
+        {
+            "descricao": "Cinto- Shopee",
+            "valor": 0.01,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791247615008,
+            "tipo": "cartao",
+            "id": 4
+        },
+        {
+            "descricao": "Carteira- Shopee",
+            "valor": 15.39,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791247852842,
+            "tipo": "cartao",
+            "id": 5
+        },
+        {
+            "descricao": "Cuecas- Shopee",
+            "valor": 22.02,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791248160232,
+            "tipo": "cartao",
+            "id": 6
+        },
+        {
+            "descricao": "Desodorantes- Shopee",
+            "valor": 25.9,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791248572554,
+            "tipo": "cartao",
+            "id": 7
+        },
+        {
+            "descricao": "Pix + dijuntor",
+            "valor": 182,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791386167579,
+            "tipo": "geral",
+            "id": 8
+        },
+        {
+            "descricao": "Jocelia",
+            "valor": 300,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791386195368,
+            "tipo": "geral",
+            "id": 9
+        },
+        {
+            "descricao": "Vivo- 8042",
+            "valor": 30,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791482647298,
+            "tipo": "geral",
+            "id": 10
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791485078521,
+            "tipo": "geral",
+            "id": 11
+        },
+        {
+            "descricao": "Haste óculos- Shopee",
+            "valor": 0.01,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791712225949,
+            "tipo": "cartao",
+            "id": 12
+        },
+        {
+            "descricao": "B. Master",
+            "valor": 225.64,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791712823665,
+            "tipo": "geral",
+            "id": 13
+        },
+        {
+            "descricao": "B Visa",
+            "valor": 40.07,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791712842320,
+            "tipo": "geral",
+            "id": 14
+        },
+        {
+            "descricao": "Frigideira- Shopee",
+            "valor": 39.99,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791909568330,
+            "tipo": "cartao",
+            "id": 15
+        },
+        {
+            "descricao": "Pix A",
+            "valor": 40,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791978331232,
+            "tipo": "geral",
+            "id": 16
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791978348049,
+            "tipo": "geral",
+            "id": 17
+        },
+        {
+            "descricao": "Haste óculos- Shopee",
+            "valor": 0.01,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1791999395345,
+            "tipo": "cartao",
+            "id": 18
+        },
+        {
+            "descricao": "Vivo- 5715",
+            "valor": 20,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1792092251971,
+            "tipo": "geral",
+            "id": 19
+        },
+        {
+            "descricao": "Água Luz",
+            "valor": 200,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1792154470967,
+            "tipo": "geral",
+            "id": 20
+        },
+        {
+            "descricao": "Controle remoto- Shopee",
+            "valor": 12.99,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1792158762063,
+            "tipo": "cartao",
+            "id": 21
+        },
+        {
+            "descricao": "Haste óculos- Shopee",
+            "valor": 13.99,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1792251419620,
+            "tipo": "cartao",
+            "id": 22
+        },
+        {
+            "descricao": "Pino panela- Shopee",
+            "valor": 14.75,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1792791962256,
+            "tipo": "cartao",
+            "id": 23
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1793018608770,
+            "tipo": "geral",
+            "id": 24
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 67.29,
+            "mes": 9,
+            "ano": 2026,
+            "criadoEm": 1793414694248,
+            "tipo": "geral",
+            "id": 25
+        },
+        {
+            "descricao": "Jocelia",
+            "valor": 300,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793801262824,
+            "tipo": "geral",
+            "id": 26
+        },
+        {
+            "descricao": "PagSeguro",
+            "valor": 200,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793801287834,
+            "tipo": "geral",
+            "id": 27
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793801298846,
+            "tipo": "geral",
+            "id": 28
+        },
+        {
+            "descricao": "Monitor",
+            "valor": 200,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793881983182,
+            "tipo": "geral",
+            "id": 29
+        },
+        {
+            "descricao": "B master",
+            "valor": 157.93,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793882022734,
+            "tipo": "geral",
+            "id": 30
+        },
+        {
+            "descricao": "Pix",
+            "valor": 45.5,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793978610173,
+            "tipo": "geral",
+            "id": 31
+        },
+        {
+            "descricao": "Tinha- Shopee",
+            "valor": 54.6,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793992882789,
+            "tipo": "cartao",
+            "id": 32
+        },
+        {
+            "descricao": "Pino panela- Shopee",
+            "valor": 12.97,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793992952605,
+            "tipo": "cartao",
+            "id": 33
+        },
+        {
+            "descricao": "Sapato- Shopee",
+            "valor": 52.27,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1793993035380,
+            "tipo": "cartao",
+            "id": 34
+        },
+        {
+            "descricao": "Vivo 8042",
+            "valor": 30,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794052854207,
+            "tipo": "geral",
+            "id": 35
+        },
+        {
+            "descricao": "Cola- Shopee",
+            "valor": 0.01,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794358536014,
+            "tipo": "cartao",
+            "id": 36
+        },
+        {
+            "descricao": "Capa travesseiro- Shopee",
+            "valor": 13.98,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794362569180,
+            "tipo": "cartao",
+            "id": 37
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794504295160,
+            "tipo": "geral",
+            "id": 38
+        },
+        {
+            "descricao": "Caixa de som- Shopee",
+            "valor": 18.59,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794623046431,
+            "tipo": "cartao",
+            "id": 39
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794707416798,
+            "tipo": "geral",
+            "id": 40
+        },
+        {
+            "descricao": "B Visa",
+            "valor": 40.07,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794707441028,
+            "tipo": "geral",
+            "id": 41
+        },
+        {
+            "descricao": "Água Luz",
+            "valor": 245,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1794769376876,
+            "tipo": "geral",
+            "id": 42
+        },
+        {
+            "descricao": "Refil SBP- Shopee",
+            "valor": 20,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1795568232669,
+            "tipo": "cartao",
+            "id": 43
+        },
+        {
+            "descricao": "Saque",
+            "valor": 100,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1795568281594,
+            "tipo": "geral",
+            "id": 44
+        },
+        {
+            "descricao": "Pix",
+            "valor": 65,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1795875189757,
+            "tipo": "geral",
+            "id": 45
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 21.5,
+            "mes": 10,
+            "ano": 2026,
+            "criadoEm": 1795875212576,
+            "tipo": "geral",
+            "id": 46
+        },
+        {
+            "descricao": "JOCELIA",
+            "valor": 300,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796227939532,
+            "tipo": "geral",
+            "id": 47
+        },
+        {
+            "descricao": "Pagseguro",
+            "valor": 200,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796227953901,
+            "tipo": "geral",
+            "id": 48
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 100,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796227964031,
+            "tipo": "geral",
+            "id": 49
+        },
+        {
+            "descricao": "Mpago",
+            "valor": 200,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796405592737,
+            "tipo": "geral",
+            "id": 50
+        },
+        {
+            "descricao": "PagSeguro",
+            "valor": 400,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796417723053,
+            "tipo": "geral",
+            "id": 51
+        },
+        {
+            "descricao": "Camisa",
+            "valor": 58.99,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796399068000,
+            "tipo": "cartao",
+            "id": 52
+        },
+        {
+            "descricao": "B Master",
+            "valor": 170,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796485505690,
+            "tipo": "geral",
+            "id": 53
+        },
+        {
+            "descricao": "Almofada de braço- Shopee",
+            "valor": 4,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796564708000,
+            "tipo": "cartao",
+            "id": 54
+        },
+        {
+            "descricao": "Lençol- Shopee- Observação",
+            "valor": 19.19,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796564755000,
+            "tipo": "cartao",
+            "id": 55
+        },
+        {
+            "descricao": "Capa monitor- Shopee",
+            "valor": 0.01,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796564802000,
+            "tipo": "cartao",
+            "id": 56
+        },
+        {
+            "descricao": "Short- Shopee",
+            "valor": 13.25,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796564846000,
+            "tipo": "cartao",
+            "id": 57
+        },
+        {
+            "descricao": "B visa",
+            "valor": 40.07,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796909873000,
+            "tipo": "geral",
+            "id": 58
+        },
+        {
+            "descricao": "Saco lixo- Shopee",
+            "valor": 10.97,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1796737186000,
+            "tipo": "cartao",
+            "id": 59
+        },
+        {
+            "descricao": "Mpaga",
+            "valor": 34,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797426929000,
+            "tipo": "geral",
+            "id": 60
+        },
+        {
+            "descricao": "Vivo- 5715",
+            "valor": 20,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797513366000,
+            "tipo": "geral",
+            "id": 61
+        },
+        {
+            "descricao": "Capa galaxy a02",
+            "valor": 11.99,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797427239000,
+            "tipo": "cartao",
+            "id": 62
+        },
+        {
+            "descricao": "Película de vidro- shopee",
+            "valor": 11.4,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797559449000,
+            "tipo": "cartao",
+            "id": 63
+        },
+        {
+            "descricao": "Sapato- Shopee",
+            "valor": 64.9,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797719068000,
+            "tipo": "cartao",
+            "id": 64
+        },
+        {
+            "descricao": "Internet",
+            "valor": 59.9,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797287469000,
+            "tipo": "geral",
+            "id": 65
+        },
+        {
+            "descricao": "Pés Móveis-Shopee",
+            "valor": 48.69,
+            "mes": 11,
+            "ano": 2026,
+            "criadoEm": 1797952410000,
+            "tipo": "cartao",
+            "id": 66
+        }
+    ],
+    "saldos": [
+        {
+            "chave": "2026-10",
+            "valor": 1705
+        },
+        {
+            "chave": "2026-11",
+            "valor": 1705
+        },
+        {
+            "chave": "2026-9",
+            "valor": 1705
+        }
+    ],
+    "perfil": {
+        "chave": "perfil",
+        "nome": "Edson",
+        "id": "20261002 ra5y"
+    }
+};
+
+
+
+
+// ===== FIM DA ÁREA DE COLAGEM DA LISTA FIXA =====
+
+
+
 let db;
 const DB_NAME = "livro-gastos-db";
 const STORE_GASTOS = "gastos";
@@ -459,8 +1106,10 @@ dbRequest.onupgradeneeded = (e) => {
   }
 };
 
-dbRequest.onsuccess = (e) => {
+dbRequest.onsuccess = async (e) => {
   db = e.target.result;
+  // Se houver uma lista fixa nova no HTML, aplica antes de desenhar a tela
+  await aplicarListaFixaSeNova();
   renderProfile();
   render();
 };
@@ -1053,6 +1702,173 @@ function desenharSimboloPadrao(ctx, x, y, tamanho) {
   ctx.restore();
 }
 
+// ============================================================
+// LISTA FIXA — funções
+// ============================================================
+
+// Retorna true somente se a LISTA_FIXA colada no HTML é válida (tem versão e listas).
+// Vazia ({}) devolve false e o app segue normalmente (Situação A).
+function listaFixaValida() {
+  return !!LISTA_FIXA
+    && typeof LISTA_FIXA.versao === "string"
+    && LISTA_FIXA.versao !== ""
+    && Array.isArray(LISTA_FIXA.gastos)
+    && Array.isArray(LISTA_FIXA.saldos);
+}
+
+// Lê um valor de configuração interna (guardado na mesma store do perfil, com outra chave)
+function getConfig(chave) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_PERFIL, "readonly");
+    const req = tx.objectStore(STORE_PERFIL).get(chave);
+    req.onsuccess = () => resolve(req.result ? req.result.valor : null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+// Grava um valor de configuração interna
+function setConfig(chave, valor) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_PERFIL, "readwrite");
+    tx.objectStore(STORE_PERFIL).put({ chave, valor });
+    tx.oncomplete = () => resolve();
+  });
+}
+
+// Lê todos os saldos mensais
+function getAllSaldos() {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_SALDOS, "readonly");
+    const req = tx.objectStore(STORE_SALDOS).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+// Substitui TODOS os dados do app (gastos, saldos e perfil) pelos de "dados".
+// manterIds = true  -> mantém os identificadores originais (usado pela lista fixa)
+// manterIds = false -> gera identificadores novos (comportamento original da importação)
+async function substituirTodosOsDados(dados, manterIds) {
+  // Gastos: apaga os atuais e grava os novos
+  const txGastos = db.transaction(STORE_GASTOS, "readwrite");
+  txGastos.objectStore(STORE_GASTOS).clear();
+  await new Promise(r => txGastos.oncomplete = r);
+
+  const txG2 = db.transaction(STORE_GASTOS, "readwrite");
+  (dados.gastos || []).forEach(g => {
+    const copia = { ...g };
+    if (!manterIds) delete copia.id;
+    txG2.objectStore(STORE_GASTOS).add(copia);
+  });
+  await new Promise(r => txG2.oncomplete = r);
+
+  // Saldos mensais: apaga os atuais e grava os novos
+  const txSaldos = db.transaction(STORE_SALDOS, "readwrite");
+  txSaldos.objectStore(STORE_SALDOS).clear();
+  await new Promise(r => txSaldos.oncomplete = r);
+
+  const txS2 = db.transaction(STORE_SALDOS, "readwrite");
+  (dados.saldos || []).forEach(s => txS2.objectStore(STORE_SALDOS).put(s));
+  await new Promise(r => txS2.oncomplete = r);
+
+  // Perfil (nome e ID): só substitui se vier no arquivo
+  if (dados.perfil) {
+    await setPerfil(dados.perfil.nome, dados.perfil.id);
+  }
+}
+
+// Aplica a lista fixa como nova base, UMA vez por versão (Situações B e C).
+// A versão já aplicada fica guardada no aparelho; se for a mesma, não faz nada,
+// assim os lançamentos novos do usuário não são apagados a cada abertura.
+async function aplicarListaFixaSeNova() {
+  if (!listaFixaValida()) return;                          // Situação A: lista vazia
+  const versaoAplicada = await getConfig("listaFixaVersao");
+  if (versaoAplicada === LISTA_FIXA.versao) return;        // já aplicada neste aparelho
+  await substituirTodosOsDados(LISTA_FIXA, true);          // lista nova: vira a base
+  await setConfig("listaFixaVersao", LISTA_FIXA.versao);   // marca como aplicada
+}
+
+// Monta o texto de código completo, pronto para colar na área da lista fixa
+async function gerarTextoListaFixa() {
+  const gastos = await getAllGastos();
+  const saldos = await getAllSaldos();
+  const perfil = await getPerfil();
+  const agora = new Date();
+
+  // "versao" identifica esta lista; é ela que impede reaplicar a mesma lista
+  const dados = { versao: agora.toISOString(), gastos, saldos, perfil };
+
+  // Proteção: se algum texto dos gastos tiver a marca de fechamento de script,
+  // ela é "desativada" aqui para não quebrar o HTML quando a lista for colada.
+  // (Atenção: nunca escreva essa marca de fechamento por extenso dentro do script,
+  //  nem em comentário, porque o navegador encerra o script ali e mostra o código na tela.)
+  const json = JSON.stringify(dados, null, 4).replace(/<\/script/gi, "<\\/script");
+
+  // Data e hora no comentário inicial: DD-MM-AA às HH:MM
+  const dd = String(agora.getDate()).padStart(2, "0");
+  const mm = String(agora.getMonth() + 1).padStart(2, "0");
+  const aa = String(agora.getFullYear()).slice(-2);
+  const hh = String(agora.getHours()).padStart(2, "0");
+  const mi = String(agora.getMinutes()).padStart(2, "0");
+
+  return `// Lista copiada em ${dd}-${mm}-${aa} às ${hh}:${mi}\nconst LISTA_FIXA = ${json};\n`;
+}
+
+// Copia um texto para a área de transferência (com plano B para aparelhos mais antigos)
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch (erro) {
+    // Plano B: campo de texto invisível
+    try {
+      const campo = document.createElement("textarea");
+      campo.value = texto;
+      campo.style.position = "fixed";
+      campo.style.opacity = "0";
+      document.body.appendChild(campo);
+      campo.focus();
+      campo.select();
+      const copiou = document.execCommand("copy");
+      document.body.removeChild(campo);
+      return copiou;
+    } catch (erro2) {
+      return false;
+    }
+  }
+}
+
+// Botão: Copiar lista
+document.getElementById("btnCopiarLista").addEventListener("click", async () => {
+  const texto = await gerarTextoListaFixa();
+  const copiou = await copiarTexto(texto);
+  backupOverlay.classList.remove("show");
+  showToast(copiou ? "Lista copiada com sucesso!" : "Não foi possível copiar a lista");
+});
+
+// Botão: Baixar lista TXT (mesmo código da cópia)
+document.getElementById("btnBaixarLista").addEventListener("click", async () => {
+  const texto = await gerarTextoListaFixa();
+  const blob = new Blob([texto], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const hoje = new Date();
+  const dd = String(hoje.getDate()).padStart(2, "0");
+  const mm = String(hoje.getMonth() + 1).padStart(2, "0");
+  const aaaa = hoje.getFullYear();
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${dd}-${mm}-${aaaa}-lista-fixa-controle-de-gastos.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  backupOverlay.classList.remove("show");
+  showToast("Arquivo TXT baixado com sucesso!");
+});
+
 document.getElementById("btnExportar").addEventListener("click", async () => {
   const gastos = await getAllGastos();
   const tx = db.transaction(STORE_SALDOS, "readonly");
@@ -1097,29 +1913,8 @@ document.getElementById("fileImportar").addEventListener("change", async (e) => 
     const texto = await file.text();
     const dados = JSON.parse(texto);
 
-    const txGastos = db.transaction(STORE_GASTOS, "readwrite");
-    txGastos.objectStore(STORE_GASTOS).clear();
-    await new Promise(r => txGastos.oncomplete = r);
-
-    const txG2 = db.transaction(STORE_GASTOS, "readwrite");
-    (dados.gastos || []).forEach(g => {
-      const copia = { ...g };
-      delete copia.id;
-      txG2.objectStore(STORE_GASTOS).add(copia);
-    });
-    await new Promise(r => txG2.oncomplete = r);
-
-    const txSaldos = db.transaction(STORE_SALDOS, "readwrite");
-    txSaldos.objectStore(STORE_SALDOS).clear();
-    await new Promise(r => txSaldos.oncomplete = r);
-
-    const txS2 = db.transaction(STORE_SALDOS, "readwrite");
-    (dados.saldos || []).forEach(s => txS2.objectStore(STORE_SALDOS).put(s));
-    await new Promise(r => txS2.oncomplete = r);
-
-    if (dados.perfil) {
-      await setPerfil(dados.perfil.nome, dados.perfil.id);
-    }
+    // Mesmo comportamento de antes: substitui os dados, gerando identificadores novos
+    await substituirTodosOsDados(dados, false);
 
     showToast("Backup importado");
     backupOverlay.classList.remove("show");
