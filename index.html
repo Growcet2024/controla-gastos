@@ -443,25 +443,25 @@ const LOGO_BASE64 = "";
 // ============================================================
 // LISTA FIXA — dados incorporados ao próprio arquivo HTML
 //
-// Como funciona:
-//  - Vazia ({}): o app funciona normalmente com os dados do aparelho.
-//  - Preenchida: vira a base inicial do app. Ela só é aplicada uma vez
-//    por versão (cada lista copiada tem uma "versao" própria), então
-//    seus lançamentos novos NÃO são apagados a cada abertura do app.
-//  - Para atualizar: em Configurações, toque em "Copiar lista" (ou
-//    "Baixar lista TXT"), apague o conteúdo antigo entre os marcadores
-//    abaixo e cole o código novo completo.
+// Vazia: o app usa normalmente os dados já salvos no aparelho.
+// Preenchida: restaura a base salva nesta lista uma única vez
+// por versão, sem apagar alterações em aberturas seguintes.
+// Para atualizar, gere uma nova lista e cole o conteúdo TXT
+// completo no espaço reservado abaixo.
 // ============================================================
-
-
+let LISTA_FIXA = null;
 
 // ===== INÍCIO DA ÁREA DE COLAGEM DA LISTA FIXA =====
-// COLE SUA LISTA AQUI (na linha de baixo, substituindo o conteúdo antigo)
+// COLE SUA LISTA ABAIXO
 
 
-// Lista copiada em 25-12-26 às 11:10
-const LISTA_FIXA = {
-    "versao": "2026-12-25T14:10:11.440Z",
+
+
+
+
+// Lista copiada em 26-12-26 às 10:09
+LISTA_FIXA = {
+    "versao": "2026-12-26T13:09:14.835Z",
     "gastos": [
         {
             "descricao": "Pagseguro",
@@ -1080,47 +1080,249 @@ const LISTA_FIXA = {
 };
 
 
+
+
+
+
+
+
+
 // ===== FIM DA ÁREA DE COLAGEM DA LISTA FIXA =====
 
 
 
+
+
+
 let db;
+let modoArmazenamento = "indexedDB";
 const DB_NAME = "livro-gastos-db";
 const STORE_GASTOS = "gastos";
 const STORE_SALDOS = "saldosMensais";
 const STORE_PERFIL = "perfil";
 
-const dbRequest = indexedDB.open(DB_NAME, 2);
+// No teste abrindo pelo arquivo (file://), usamos localStorage.
+// Em páginas publicadas, continuamos usando IndexedDB normalmente.
+function criarBancoLocalStorage() {
+  const prefixo = "controle-gastos-local-v1:";
+  const chaves = {
+    [STORE_GASTOS]: "id",
+    [STORE_SALDOS]: "chave",
+    [STORE_PERFIL]: "chave"
+  };
 
-dbRequest.onupgradeneeded = (e) => {
-  const database = e.target.result;
-  if (!database.objectStoreNames.contains(STORE_GASTOS)) {
-    const store = database.createObjectStore(STORE_GASTOS, { keyPath: "id", autoIncrement: true });
-    store.createIndex("anoMes", ["ano", "mes"], { unique: false });
-  }
-  if (!database.objectStoreNames.contains(STORE_SALDOS)) {
-    database.createObjectStore(STORE_SALDOS, { keyPath: "chave" });
-  }
-  if (!database.objectStoreNames.contains(STORE_PERFIL)) {
-    database.createObjectStore(STORE_PERFIL, { keyPath: "chave" });
-  }
-};
+  // Testa se o navegador permite gravar neste arquivo/local.
+  const teste = prefixo + "teste";
+  localStorage.setItem(teste, "ok");
+  localStorage.removeItem(teste);
 
-dbRequest.onsuccess = async (e) => {
-  db = e.target.result;
-  // Se houver uma lista fixa nova no HTML, aplica antes de desenhar a tela
-  await aplicarListaFixaSeNova();
-  renderProfile();
-  render();
-};
+  function lerLoja(nome) {
+    const texto = localStorage.getItem(prefixo + nome);
+    return texto ? JSON.parse(texto) : [];
+  }
 
-dbRequest.onerror = (e) => {
-  console.error("Erro IndexedDB:", e.target.error);
-  document.getElementById("listCard").innerHTML =
-    `<div class="empty-state"><strong>Não foi possível abrir os dados</strong>
-    Isso costuma acontecer quando o arquivo é aberto direto (duplo clique) em vez de publicado
-    num site ou servidor local. Tente abrir via GitHub Pages, Firebase Hosting, ou um servidor local.</div>`;
-};
+  function gravarLoja(nome, registros) {
+    localStorage.setItem(prefixo + nome, JSON.stringify(registros));
+  }
+
+  return {
+    transaction(nomeLoja, modo) {
+      const operacoes = [];
+      let agendado = false;
+      const tx = {
+        oncomplete: null,
+        onerror: null,
+        error: null,
+        objectStore(nome) {
+          if (nome !== nomeLoja || !chaves[nome]) {
+            throw new Error("Armazenamento local: coleção desconhecida.");
+          }
+
+          function enfileirar(tipo, chave, valor) {
+            const req = { onsuccess: null, onerror: null, result: undefined, error: null };
+            operacoes.push({ tipo, chave, valor, req });
+
+            if (!agendado) {
+              agendado = true;
+              setTimeout(executar, 0);
+            }
+            return req;
+          }
+
+          return {
+            get(chave) { return enfileirar("get", chave); },
+            getAll() { return enfileirar("getAll"); },
+            add(valor) { return enfileirar("add", null, valor); },
+            put(valor) { return enfileirar("put", null, valor); },
+            delete(chave) { return enfileirar("delete", chave); },
+            clear() { return enfileirar("clear"); }
+          };
+        }
+      };
+
+      function executar() {
+        try {
+          let registros = lerLoja(nomeLoja);
+          const campoChave = chaves[nomeLoja];
+          let alterou = false;
+
+          for (const op of operacoes) {
+            if (op.tipo === "get") {
+              op.req.result = registros.find(item => item[campoChave] === op.chave);
+            } else if (op.tipo === "getAll") {
+              op.req.result = registros.map(item => ({ ...item }));
+            } else if (op.tipo === "clear") {
+              registros = [];
+              alterou = true;
+            } else if (op.tipo === "delete") {
+              registros = registros.filter(item => item[campoChave] !== op.chave);
+              alterou = true;
+            } else if (op.tipo === "put" || op.tipo === "add") {
+              const item = { ...op.valor };
+
+              if (nomeLoja === STORE_GASTOS && (item.id === undefined || item.id === null)) {
+                const maiorId = registros.reduce((maior, atual) => Math.max(maior, Number(atual.id) || 0), 0);
+                item.id = maiorId + 1;
+              }
+
+              const valorChave = item[campoChave];
+              const indice = registros.findIndex(atual => atual[campoChave] === valorChave);
+
+              if (op.tipo === "add" && indice !== -1) {
+                throw new Error("Registro duplicado na lista de gastos.");
+              }
+
+              if (indice === -1) registros.push(item);
+              else registros[indice] = item;
+
+              op.req.result = valorChave;
+              alterou = true;
+            }
+          }
+
+          if (alterou) gravarLoja(nomeLoja, registros);
+
+          // Os callbacks são disparados depois da gravação, como operações assíncronas.
+          for (const op of operacoes) {
+            if (typeof op.req.onsuccess === "function") {
+              op.req.onsuccess({ target: op.req });
+            }
+          }
+          if (typeof tx.oncomplete === "function") {
+            tx.oncomplete({ target: tx });
+          }
+        } catch (erro) {
+          tx.error = erro;
+          console.error("Erro no armazenamento local:", erro);
+          for (const op of operacoes) {
+            op.req.error = erro;
+            if (typeof op.req.onerror === "function") {
+              op.req.onerror({ target: op.req });
+            }
+          }
+          if (typeof tx.onerror === "function") tx.onerror({ target: tx });
+          // Evita deixar as rotinas do app aguardando indefinidamente.
+          if (typeof tx.oncomplete === "function") tx.oncomplete({ target: tx });
+        }
+      }
+
+      return tx;
+    }
+  };
+}
+
+async function iniciarAplicativo() {
+  try {
+    await aplicarListaFixaSeNova();
+    await renderProfile();
+    await render();
+  } catch (erro) {
+    console.error("Erro ao iniciar o Controle de Gastos:", erro);
+    document.getElementById("listCard").innerHTML =
+      `<div class="empty-state"><strong>Não foi possível carregar os registros</strong>
+      Verifique o arquivo de dados e tente novamente.</div>`;
+  }
+}
+
+// Primeira fase: abrir o HTML diretamente no computador, sem servidor.
+if (location.protocol === "file:") {
+  try {
+    db = criarBancoLocalStorage();
+    modoArmazenamento = "localStorage";
+    iniciarAplicativo();
+  } catch (erro) {
+    console.error("Não foi possível iniciar o armazenamento local:", erro);
+    document.getElementById("listCard").innerHTML =
+      `<div class="empty-state"><strong>Armazenamento local indisponível</strong>
+      Este navegador bloqueou o armazenamento deste arquivo. Abra o HTML no Chrome e tente novamente.</div>`;
+  }
+} else {
+  let dbRequest;
+
+  try {
+    dbRequest = indexedDB.open(DB_NAME, 2);
+  } catch (erro) {
+    console.error("Não foi possível abrir o IndexedDB:", erro);
+  }
+
+  if (dbRequest) {
+    dbRequest.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_GASTOS)) {
+        const store = database.createObjectStore(STORE_GASTOS, { keyPath: "id", autoIncrement: true });
+        store.createIndex("anoMes", ["ano", "mes"], { unique: false });
+      }
+      if (!database.objectStoreNames.contains(STORE_SALDOS)) {
+        database.createObjectStore(STORE_SALDOS, { keyPath: "chave" });
+      }
+      if (!database.objectStoreNames.contains(STORE_PERFIL)) {
+        database.createObjectStore(STORE_PERFIL, { keyPath: "chave" });
+      }
+    };
+
+    dbRequest.onsuccess = (e) => {
+      db = e.target.result;
+      modoArmazenamento = "indexedDB";
+      iniciarAplicativo();
+    };
+
+    dbRequest.onerror = (e) => {
+      console.error("Erro IndexedDB:", e.target.error);
+      try {
+        db = criarBancoLocalStorage();
+        modoArmazenamento = "localStorage";
+        iniciarAplicativo();
+      } catch (erro) {
+        console.error("Falha também no armazenamento local:", erro);
+        document.getElementById("listCard").innerHTML =
+          `<div class="empty-state"><strong>Não foi possível abrir os dados</strong>
+          O navegador bloqueou o armazenamento local deste aplicativo.</div>`;
+      }
+    };
+  } else {
+    try {
+      db = criarBancoLocalStorage();
+      modoArmazenamento = "localStorage";
+      iniciarAplicativo();
+    } catch (erro) {
+      console.error(erro);
+      document.getElementById("listCard").innerHTML =
+        `<div class="empty-state"><strong>Não foi possível abrir os dados</strong>
+        O navegador não disponibilizou um armazenamento compatível.</div>`;
+    }
+  }
+}
+
+function aguardarTransacao(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => {
+      if (tx.error) reject(tx.error);
+      else resolve();
+    };
+    tx.onerror = () => reject(tx.error || new Error("Falha ao gravar os dados."));
+    tx.onabort = () => reject(tx.error || new Error("Gravação cancelada."));
+  });
+}
 
 function chaveSaldo(ano, mes) { return `${ano}-${mes}`; }
 
@@ -1707,7 +1909,7 @@ function desenharSimboloPadrao(ctx, x, y, tamanho) {
 // ============================================================
 
 // Retorna true somente se a LISTA_FIXA colada no HTML é válida (tem versão e listas).
-// Vazia ({}) devolve false e o app segue normalmente (Situação A).
+// Quando a área está vazia (null), o app segue normalmente sem restaurar nada.
 function listaFixaValida() {
   return !!LISTA_FIXA
     && typeof LISTA_FIXA.versao === "string"
@@ -1752,7 +1954,7 @@ async function substituirTodosOsDados(dados, manterIds) {
   // Gastos: apaga os atuais e grava os novos
   const txGastos = db.transaction(STORE_GASTOS, "readwrite");
   txGastos.objectStore(STORE_GASTOS).clear();
-  await new Promise(r => txGastos.oncomplete = r);
+  await aguardarTransacao(txGastos);
 
   const txG2 = db.transaction(STORE_GASTOS, "readwrite");
   (dados.gastos || []).forEach(g => {
@@ -1760,20 +1962,26 @@ async function substituirTodosOsDados(dados, manterIds) {
     if (!manterIds) delete copia.id;
     txG2.objectStore(STORE_GASTOS).add(copia);
   });
-  await new Promise(r => txG2.oncomplete = r);
+  await aguardarTransacao(txG2);
 
   // Saldos mensais: apaga os atuais e grava os novos
   const txSaldos = db.transaction(STORE_SALDOS, "readwrite");
   txSaldos.objectStore(STORE_SALDOS).clear();
-  await new Promise(r => txSaldos.oncomplete = r);
+  await aguardarTransacao(txSaldos);
 
   const txS2 = db.transaction(STORE_SALDOS, "readwrite");
   (dados.saldos || []).forEach(s => txS2.objectStore(STORE_SALDOS).put(s));
-  await new Promise(r => txS2.oncomplete = r);
+  await aguardarTransacao(txS2);
 
-  // Perfil (nome e ID): só substitui se vier no arquivo
+  // Perfil (nome e ID): restaura exatamente o que veio no arquivo.
+  // Se o backup/lista não tiver perfil, remove o perfil antigo sem apagar
+  // a configuração interna que controla a versão da Lista Fixa.
   if (dados.perfil) {
     await setPerfil(dados.perfil.nome, dados.perfil.id);
+  } else {
+    const txPerfil = db.transaction(STORE_PERFIL, "readwrite");
+    txPerfil.objectStore(STORE_PERFIL).delete("perfil");
+    await aguardarTransacao(txPerfil);
   }
 }
 
@@ -1811,7 +2019,7 @@ async function gerarTextoListaFixa() {
   const hh = String(agora.getHours()).padStart(2, "0");
   const mi = String(agora.getMinutes()).padStart(2, "0");
 
-  return `// Lista copiada em ${dd}-${mm}-${aa} às ${hh}:${mi}\nconst LISTA_FIXA = ${json};\n`;
+  return `// Lista copiada em ${dd}-${mm}-${aa} às ${hh}:${mi}\nLISTA_FIXA = ${json};\n`;
 }
 
 // Copia um texto para a área de transferência (com plano B para aparelhos mais antigos)
@@ -1913,16 +2121,22 @@ document.getElementById("fileImportar").addEventListener("change", async (e) => 
     const texto = await file.text();
     const dados = JSON.parse(texto);
 
-    // Mesmo comportamento de antes: substitui os dados, gerando identificadores novos
+    if (!dados || !Array.isArray(dados.gastos) || !Array.isArray(dados.saldos)) {
+      throw new Error("Estrutura do backup incompatível.");
+    }
+
+    // Importa os dados mantendo o comportamento original: novos IDs para os gastos.
     await substituirTodosOsDados(dados, false);
 
     showToast("Backup importado");
     backupOverlay.classList.remove("show");
-    renderProfile();
-    render();
+    await renderProfile();
+    await render();
   } catch (err) {
-    console.error(err);
-    showToast("Arquivo inválido");
+    console.error("Falha ao importar backup:", err);
+    showToast(err && err.message === "Estrutura do backup incompatível."
+      ? "Backup em formato incompatível"
+      : "Não foi possível importar o backup");
   }
 
   e.target.value = "";
